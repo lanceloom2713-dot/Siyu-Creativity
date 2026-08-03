@@ -13,7 +13,7 @@ export default {
         ink: "#25222a"
       },
       fontFamily: {
-        display: ["Cormorant Garamond", "Georgia", "serif"],
+        display: ["Georgia", "Times New Roman", "serif"],
         sans: ["ui-sans-serif", "system-ui", "sans-serif"]
       },
       boxShadow: {

@@ -34,18 +34,18 @@ export function ProductDetailsPage() {
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="grid gap-4">
-          <ResponsiveImage className="aspect-[4/3] w-full rounded-[2rem] border border-ink/5 object-cover shadow-soft" src={selectedImage} alt={product.name} width={1200} widths={[480, 800, 1200]} priority sizes="(min-width: 1024px) 52vw, 100vw" />
+          <ResponsiveImage className="aspect-[4/3] w-full rounded-[2rem] border border-ink/5 object-cover shadow-soft" src={selectedImage} alt={product.name} width={1000} height={750} widths={[480, 720, 1000]} quality="good" priority sizes="(min-width: 1280px) 650px, (min-width: 1024px) 52vw, calc(100vw - 32px)" />
           <div className="grid grid-cols-4 gap-3">
             {product.gallery.map((item) => (
-              <button className={`overflow-hidden rounded-2xl border ${item === selectedImage ? "border-ink" : "border-transparent"}`} key={item} onClick={() => setActiveImage(item)} type="button">
-                <ResponsiveImage className="aspect-square w-full object-cover" src={item} alt={product.name} width={320} widths={[160, 240, 320]} sizes="25vw" />
+              <button aria-label={`Show ${product.name} image ${product.gallery.indexOf(item) + 1}`} className={`min-h-11 min-w-11 overflow-hidden rounded-2xl border ${item === selectedImage ? "border-ink" : "border-transparent"}`} key={item} onClick={() => setActiveImage(item)} type="button">
+                <ResponsiveImage className="aspect-square w-full object-cover" src={item} alt="" width={180} height={180} widths={[96, 140, 180]} quality="low" sizes="(min-width: 1024px) 150px, 25vw" />
               </button>
             ))}
           </div>
           {product.video ? <video className="aspect-video rounded-2xl object-cover shadow-soft" src={product.video} controls /> : null}
         </div>
         <div className="rounded-[2rem] border border-ink/5 bg-white/70 p-5 shadow-soft backdrop-blur sm:p-7">
-          <p className="text-sm font-bold uppercase tracking-[0.24em] text-ink/45">Catalogue product</p>
+          <p className="text-sm font-bold uppercase tracking-[0.24em] text-ink/65">Catalogue product</p>
           <h1 className="mt-3 font-display text-4xl font-semibold leading-tight md:text-5xl">{product.name}</h1>
           <div className="mt-5 whitespace-pre-line text-justify text-base leading-7 text-ink/70">{product.longDescription}</div>
           <div className="mt-8 grid gap-3">

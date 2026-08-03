@@ -71,12 +71,14 @@ export function Hero({ title = "Siyu Creativity", subtitle = "Discover handcraft
             <div className="absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-white/70 px-3 py-2 shadow-soft">
               {slides.map((slide, index) => (
                 <button
-                  className={`h-2.5 w-2.5 rounded-full ${index === activeSlide ? "bg-ink" : "bg-ink/25"}`}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full"
                   key={`${slide}-${index}`}
                   onClick={() => setActiveSlide(index)}
                   type="button"
                   aria-label={`Show hero image ${index + 1}`}
-                />
+                >
+                  <span className={`h-2.5 w-2.5 rounded-full ${index === activeSlide ? "bg-ink" : "bg-ink/35"}`} />
+                </button>
               ))}
             </div>
           ) : null}

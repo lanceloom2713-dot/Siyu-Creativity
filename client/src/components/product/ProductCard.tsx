@@ -16,7 +16,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="group flex h-full min-h-[520px] flex-col overflow-hidden rounded-[1.5rem] border border-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <Link to={`/products/${product.slug}`} onMouseEnter={prefetch} onFocus={prefetch}>
         <div className="aspect-[4/3] overflow-hidden">
-          <ResponsiveImage className="h-full w-full object-cover transition duration-500 group-hover:scale-105" src={product.gallery[0]} alt={product.name} width={700} widths={[320, 500, 700]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+          <ResponsiveImage className="h-full w-full object-cover transition duration-500 group-hover:scale-105" src={product.gallery[0]} alt={product.name} width={560} height={420} widths={[280, 420, 560]} quality="low" sizes="(min-width: 1280px) 288px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, calc(100vw - 32px)" />
         </div>
       </Link>
       <div className="flex flex-1 flex-col p-5">
@@ -28,7 +28,7 @@ export function ProductCard({ product }: { product: Product }) {
           <h3 className="mt-4 font-display text-xl font-semibold leading-tight transition group-hover:text-ink/75">{product.name}</h3>
         </Link>
         <p className="mt-2 line-clamp-4 text-justify text-sm leading-6 text-ink/60">{product.shortDescription}</p>
-        <Link className="mt-3 text-sm font-semibold text-ink underline-offset-4 hover:underline" to={`/products/${product.slug}`}>
+        <Link aria-label={`Read more about ${product.name}`} className="mt-3 text-sm font-semibold text-ink underline-offset-4 hover:underline" to={`/products/${product.slug}`}>
           Read more
         </Link>
         <a

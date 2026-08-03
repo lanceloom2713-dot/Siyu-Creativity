@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, MapPin, Phone } from "lucide-react";
 import { useWebsiteSettings } from "../../hooks/useWebsiteSettings";
-import logo from "../../assets/siyu-logo.jpg";
+import logo from "../../assets/siyu-logo-small.jpg";
 
 const socialLinks = [
   {
@@ -24,7 +24,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-2">
           <Link className="inline-flex items-center gap-3" to="/">
-            <img className="h-16 w-16 rounded-2xl border border-white bg-white object-cover shadow-soft" src={logo} alt="Siyu Creativity logo" />
+            <img className="h-16 w-16 rounded-2xl border border-white bg-white object-cover shadow-soft" src={logo} alt="Siyu Creativity logo" width="64" height="64" loading="lazy" decoding="async" />
             <span className="font-display text-3xl font-semibold">Siyu Creativity</span>
           </Link>
           <p className="mt-3 max-w-md text-sm leading-6 text-ink/65">
@@ -47,7 +47,7 @@ export function Footer() {
           </div>
         </div>
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-ink/45">Explore</p>
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-ink/65">Explore</p>
           <div className="mt-4 grid gap-3 text-sm font-medium text-ink/65">
             <Link to="/categories">Categories</Link>
             <Link to="/blogs">Blogs</Link>
@@ -56,7 +56,7 @@ export function Footer() {
           </div>
         </div>
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-ink/45">Contact</p>
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-ink/65">Contact</p>
           <div className="mt-4 grid gap-3 text-sm font-medium text-ink/65">
             <Link to="/faqs">FAQs</Link>
             <p className="flex items-center gap-2"><Phone size={16} /> {settings?.phone ?? "+91 99999 99999"}</p>
@@ -64,7 +64,7 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-ink/10 bg-white/45 px-4 py-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">
+      <div className="border-t border-ink/10 bg-white/45 px-4 py-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-ink/65">
         All rights reserved to Siyu Creativity
       </div>
     </footer>
