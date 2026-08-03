@@ -8,6 +8,7 @@ import { publicCatalogueApi } from "../services/publicCatalogueApi";
 import { createProductWhatsappUrl } from "../utils/whatsapp";
 import { useWebsiteSettings } from "../hooks/useWebsiteSettings";
 import { ResponsiveImage } from "../components/common/ResponsiveImage";
+import { PageSeo } from "../components/common/PageSeo";
 
 export function ProductDetailsPage() {
   const { slug = "" } = useParams();
@@ -29,9 +30,35 @@ export function ProductDetailsPage() {
 
   const related = fallbackProducts.filter((item) => product.relatedProductSlugs.includes(item.slug));
   const selectedImage = activeImage || product.gallery[0];
+  const categorySlug = product.categorySlugs[0];
+  const productUrl = `https://www.siyucreativity.com/products/${product.slug}`;
+  const breadcrumbs = [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.siyucreativity.com" },
+    { "@type": "ListItem", position: 2, name: "Categories", item: "https://www.siyucreativity.com/categories" },
+    ...(categorySlug ? [{ "@type": "ListItem", position: 3, name: categorySlug.replace(/-/g, " "), item: `https://www.siyucreativity.com/categories/${categorySlug}` }] : []),
+    { "@type": "ListItem", position: categorySlug ? 4 : 3, name: product.name, item: productUrl }
+  ];
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <PageSeo
+        title={product.seo.metaTitle}
+        description={product.seo.metaDescription}
+        pathname={`/products/${product.slug}`}
+        image={product.gallery[0]}
+        structuredData={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            description: product.shortDescription,
+            image: product.gallery,
+            url: productUrl,
+            brand: { "@type": "Brand", name: "Siyu Creativity" }
+          },
+          { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: breadcrumbs }
+        ]}
+      />
       <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="grid gap-4">
           <ResponsiveImage className="aspect-[4/3] w-full rounded-[2rem] border border-ink/5 object-cover shadow-soft" src={selectedImage} alt={product.name} width={1000} height={750} widths={[480, 720, 1000]} quality="good" priority sizes="(min-width: 1280px) 650px, (min-width: 1024px) 52vw, calc(100vw - 32px)" />

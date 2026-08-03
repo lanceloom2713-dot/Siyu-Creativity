@@ -49,6 +49,8 @@ type ApiBlog = {
   status: Blog["status"] | "active";
   tags?: string[];
   seo?: Blog["seo"];
+  publishAt?: string;
+  createdAt?: string;
 };
 
 type ApiFaq = {
@@ -158,7 +160,8 @@ const mapBlog = (blog: ApiBlog): Blog => ({
   coverImage: blog.coverImage ? optimizeImageUrl(blog.coverImage, 1200) : undefined,
   status: blog.status === "active" ? "published" : blog.status,
   tags: blog.tags ?? [],
-  seo: mapSeo(blog.title, blog.excerpt, blog.seo)
+  seo: mapSeo(blog.title, blog.excerpt, blog.seo),
+  publishedAt: blog.publishAt ?? blog.createdAt
 });
 
 export const publicCatalogueApi = {

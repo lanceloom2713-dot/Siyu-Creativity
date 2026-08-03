@@ -5,6 +5,7 @@ import {
   getCategory,
   getHome,
   getProduct,
+  getSitemap,
   getWebsiteSettings,
   listBlogs,
   listCategories,
@@ -16,6 +17,7 @@ import {
 export const publicRoutes = Router();
 
 publicRoutes.get("/home", getHome);
+publicRoutes.get("/sitemap.xml", getSitemap);
 publicRoutes.get("/categories", listCategories);
 publicRoutes.get("/categories/:slug", getCategory);
 publicRoutes.get("/products", listProducts);
