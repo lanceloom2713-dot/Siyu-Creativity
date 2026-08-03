@@ -30,6 +30,8 @@ const splitList = (value: unknown) =>
         .map((item) => item.trim())
         .filter(Boolean);
 
+const isCloudinaryImage = (value: unknown) => String(value ?? "").startsWith("https://res.cloudinary.com/");
+
 const makeGallery = (value: unknown, alt: string) => {
   if (Array.isArray(value)) {
     return value
@@ -41,6 +43,21 @@ const makeGallery = (value: unknown, alt: string) => {
 };
 
 const normalizePayload = async (label: string, body: Record<string, unknown>) => {
+  if (label === "homepage") {
+    const content = (body.content ?? {}) as Record<string, unknown>;
+    const heroImage = isCloudinaryImage(content.heroImage) ? String(content.heroImage) : "";
+    const heroImages = splitList(content.heroImages).map(String).filter(isCloudinaryImage);
+
+    return {
+      ...body,
+      content: {
+        ...content,
+        heroImage,
+        heroImages: (heroImages.length ? heroImages : heroImage ? [heroImage] : []).join("\n")
+      }
+    };
+  }
+
   if (label === "products") {
     const name = String(body.name ?? "");
     const shortDescription = String(body.shortDescription ?? body.description ?? "Premium Siyu Creativity catalogue product.");

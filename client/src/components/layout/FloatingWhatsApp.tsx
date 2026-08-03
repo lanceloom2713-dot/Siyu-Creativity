@@ -1,10 +1,9 @@
 import { MessageCircle } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { publicCatalogueApi } from "../../services/publicCatalogueApi";
+import { useWebsiteSettings } from "../../hooks/useWebsiteSettings";
 import { createWhatsappUrl } from "../../utils/whatsapp";
 
 export function FloatingWhatsApp() {
-  const { data: settings } = useQuery({ queryKey: ["public-settings"], queryFn: publicCatalogueApi.getSettings });
+  const { data: settings } = useWebsiteSettings();
 
   return (
     <a

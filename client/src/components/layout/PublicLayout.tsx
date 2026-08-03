@@ -3,8 +3,10 @@ import { SeoSync } from "../common/SeoSync";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { useWebsiteSettings } from "../../hooks/useWebsiteSettings";
 
 export function PublicLayout() {
+  useWebsiteSettings();
   return (
     <div className="min-h-screen bg-porcelain text-ink">
       <SeoSync />

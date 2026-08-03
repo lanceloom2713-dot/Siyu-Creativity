@@ -54,7 +54,7 @@ export function createApp() {
 
   app.use("/api/public", (req, res, next) => {
     if (req.method === "GET") {
-      res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+      res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400");
     }
     next();
   });

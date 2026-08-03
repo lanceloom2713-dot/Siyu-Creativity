@@ -17,4 +17,6 @@ const CategorySchema = new Schema(
   { timestamps: true }
 );
 
+CategorySchema.index({ active: 1, featured: -1, displayOrder: 1, createdAt: -1 });
+
 export const Category = model("Category", CategorySchema);

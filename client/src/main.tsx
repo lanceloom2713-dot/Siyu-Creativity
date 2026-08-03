@@ -1,9 +1,13 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { dehydrate, hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import "./styles/globals.css";
+import { observeWebVitals } from "./utils/performance";
+
+const CACHE_KEY = "siyu-catalogue-cache-v1";
+const CACHE_MAX_AGE = 30 * 60 * 1000;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,6 +20,27 @@ const queryClient = new QueryClient({
     }
   }
 });
+
+try {
+  const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as { savedAt?: number; state?: unknown } | null;
+  if (cached?.savedAt && cached.state && Date.now() - cached.savedAt < CACHE_MAX_AGE) hydrate(queryClient, cached.state);
+} catch {
+  localStorage.removeItem(CACHE_KEY);
+}
+
+let persistTimer = 0;
+queryClient.getQueryCache().subscribe(() => {
+  window.clearTimeout(persistTimer);
+  persistTimer = window.setTimeout(() => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), state: dehydrate(queryClient) }));
+    } catch {
+      localStorage.removeItem(CACHE_KEY);
+    }
+  }, 500);
+});
+
+observeWebVitals();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

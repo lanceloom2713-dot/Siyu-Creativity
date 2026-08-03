@@ -6,11 +6,13 @@ import { products as fallbackProducts } from "../constants/catalogue";
 import { ProductCard } from "../components/product/ProductCard";
 import { publicCatalogueApi } from "../services/publicCatalogueApi";
 import { createProductWhatsappUrl } from "../utils/whatsapp";
+import { useWebsiteSettings } from "../hooks/useWebsiteSettings";
+import { ResponsiveImage } from "../components/common/ResponsiveImage";
 
 export function ProductDetailsPage() {
   const { slug = "" } = useParams();
   const { data: product, isLoading } = useQuery({ queryKey: ["public-product", slug], queryFn: () => publicCatalogueApi.getProduct(slug), enabled: Boolean(slug) });
-  const { data: settings } = useQuery({ queryKey: ["public-settings"], queryFn: publicCatalogueApi.getSettings });
+  const { data: settings } = useWebsiteSettings();
   const [activeImage, setActiveImage] = useState("");
 
   useEffect(() => {
@@ -32,11 +34,11 @@ export function ProductDetailsPage() {
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="grid gap-4">
-          <img className="aspect-[4/3] w-full rounded-[2rem] border border-ink/5 object-cover shadow-soft" src={selectedImage} alt={product.name} />
+          <ResponsiveImage className="aspect-[4/3] w-full rounded-[2rem] border border-ink/5 object-cover shadow-soft" src={selectedImage} alt={product.name} width={1200} widths={[480, 800, 1200]} priority sizes="(min-width: 1024px) 52vw, 100vw" />
           <div className="grid grid-cols-4 gap-3">
             {product.gallery.map((item) => (
               <button className={`overflow-hidden rounded-2xl border ${item === selectedImage ? "border-ink" : "border-transparent"}`} key={item} onClick={() => setActiveImage(item)} type="button">
-                <img className="aspect-square w-full object-cover" src={item} alt={product.name} loading="lazy" />
+                <ResponsiveImage className="aspect-square w-full object-cover" src={item} alt={product.name} width={320} widths={[160, 240, 320]} sizes="25vw" />
               </button>
             ))}
           </div>

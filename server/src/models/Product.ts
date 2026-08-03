@@ -23,4 +23,7 @@ const ProductSchema = new Schema(
   { timestamps: true }
 );
 
+ProductSchema.index({ active: 1, featured: -1, displayOrder: 1, createdAt: -1 });
+ProductSchema.index({ active: 1, categories: 1, displayOrder: 1, createdAt: -1 });
+
 export const Product = model("Product", ProductSchema);

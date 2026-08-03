@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { publicCatalogueApi } from "../../services/publicCatalogueApi";
 import logo from "../../assets/siyu-logo.jpg";
 
 const links = [
@@ -13,6 +15,12 @@ const links = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const prefetchRoute = (href: string) => {
+    if (href === "/categories") return queryClient.prefetchQuery({ queryKey: ["public-categories"], queryFn: publicCatalogueApi.getCategories });
+    if (href === "/blogs") return queryClient.prefetchQuery({ queryKey: ["public-blogs"], queryFn: publicCatalogueApi.getBlogs });
+    return Promise.resolve();
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/70 bg-white/80 backdrop-blur-xl">
@@ -23,7 +31,7 @@ export function Header() {
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium text-ink/70 md:flex">
           {links.map(([label, href]) => (
-            <NavLink className={({ isActive }) => (isActive ? "text-ink" : "hover:text-ink")} key={href} to={href}>
+            <NavLink className={({ isActive }) => (isActive ? "text-ink" : "hover:text-ink")} key={href} to={href} onMouseEnter={() => prefetchRoute(href)} onFocus={() => prefetchRoute(href)}>
               {label}
             </NavLink>
           ))}

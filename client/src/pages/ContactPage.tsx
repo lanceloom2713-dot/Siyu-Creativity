@@ -1,10 +1,11 @@
 import { FormEvent, useState } from "react";
 import { MessageCircle, Phone, Mail, MapPin } from "lucide-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { publicCatalogueApi } from "../services/publicCatalogueApi";
+import { useWebsiteSettings } from "../hooks/useWebsiteSettings";
 
 export function ContactPage() {
-  const { data: settings } = useQuery({ queryKey: ["public-settings"], queryFn: publicCatalogueApi.getSettings });
+  const { data: settings } = useWebsiteSettings();
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState("");
