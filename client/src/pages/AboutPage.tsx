@@ -7,7 +7,7 @@ export function AboutPage() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl rounded-[2rem] border border-ink/5 bg-[linear-gradient(135deg,#ffffff_0%,#eef9ff_55%,#fff7fb_100%)] p-6 shadow-soft sm:p-8 lg:p-10">
-        <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-ink/45">About us</p>
+        <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-ink/65">About us</p>
         <h1 className="mx-auto mt-3 max-w-3xl text-center font-display text-4xl font-semibold leading-tight md:text-5xl">{settings?.aboutTitle ?? "About Siyu Creativity"}</h1>
         <p className="mx-auto mt-6 max-w-4xl whitespace-pre-line text-justify text-base leading-8 text-ink/70 md:text-lg">
           {settings?.aboutText ?? "Siyu Creativity creates personalized gifting and decor pieces with a soft pastel identity, thoughtful detailing, and a premium handmade finish."}
