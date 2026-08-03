@@ -93,6 +93,22 @@ export type ApiSeoPage = {
 
 const fallbackImage = "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=80";
 
+const FALLBACK_DATA = Symbol("siyu-fallback-data");
+
+const markFallback = <T extends object>(value: T): T => {
+  Object.defineProperty(value, FALLBACK_DATA, { value: true });
+  return value;
+};
+
+export const isFallbackData = (value: unknown, seen = new WeakSet<object>()): boolean => {
+  if (!value || typeof value !== "object") return false;
+  if (seen.has(value)) return false;
+  seen.add(value);
+
+  if ((value as Record<PropertyKey, unknown>)[FALLBACK_DATA] === true) return true;
+  return Object.values(value).some((item) => isFallbackData(item, seen));
+};
+
 export { optimizeImageUrl } from "../utils/images";
 
 const mapSeo = (title: string, description: string, seo?: Product["seo"]) =>
@@ -164,15 +180,15 @@ export const publicCatalogueApi = {
         latestBlogs: ((response.data.latestBlogs ?? []) as ApiBlog[]).map(mapBlog)
       };
     } catch {
-      return {
-        homepage: {},
-        categories: fallbackCategories,
+      return markFallback({
+        homepage: {} as HomepageContent,
+        categories: [...fallbackCategories],
         products: fallbackProducts.filter((product) => product.active),
         featuredCategories: fallbackCategories.filter((category) => category.featured),
         featuredProducts: fallbackProducts.filter((product) => product.featured && product.active),
         trendingProducts: fallbackProducts.filter((product) => product.trending && product.active),
         latestBlogs: fallbackBlogs.filter((blog) => blog.status === "published")
-      };
+      });
     }
   },
   async getCategories() {
@@ -180,7 +196,7 @@ export const publicCatalogueApi = {
       const response = await http.get("/public/categories");
       return (response.data.categories as ApiCategory[]).map(mapCategory);
     } catch {
-      return fallbackCategories;
+      return markFallback([...fallbackCategories]);
     }
   },
   async getCategory(slug: string, page = 1, limit = 8) {
@@ -193,7 +209,7 @@ export const publicCatalogueApi = {
       };
     } catch {
       const category = fallbackCategories.find((item) => item.slug === slug);
-      return {
+      return markFallback({
         category,
         products: fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).slice((page - 1) * limit, page * limit),
         pagination: {
@@ -203,7 +219,7 @@ export const publicCatalogueApi = {
           pages: Math.ceil(fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).length / limit),
           hasMore: page * limit < fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).length
         }
-      };
+      });
     }
   },
   async getProduct(slug: string) {
@@ -211,7 +227,8 @@ export const publicCatalogueApi = {
       const response = await http.get(`/public/products/${slug}`);
       return mapProduct(response.data.product as ApiProduct);
     } catch {
-      return fallbackProducts.find((product) => product.slug === slug);
+      const product = fallbackProducts.find((item) => item.slug === slug);
+      return product ? markFallback({ ...product }) : undefined;
     }
   },
   async getBlogs() {
@@ -219,7 +236,7 @@ export const publicCatalogueApi = {
       const response = await http.get("/public/blogs");
       return (response.data.blogs as ApiBlog[]).map(mapBlog);
     } catch {
-      return fallbackBlogs.filter((blog) => blog.status === "published");
+      return markFallback(fallbackBlogs.filter((blog) => blog.status === "published"));
     }
   },
   async getBlog(slug: string) {
@@ -227,7 +244,8 @@ export const publicCatalogueApi = {
       const response = await http.get(`/public/blogs/${slug}`);
       return mapBlog(response.data.blog as ApiBlog);
     } catch {
-      return fallbackBlogs.find((blog) => blog.slug === slug);
+      const blog = fallbackBlogs.find((item) => item.slug === slug);
+      return blog ? markFallback({ ...blog }) : undefined;
     }
   },
   async getFaqs() {
@@ -239,10 +257,10 @@ export const publicCatalogueApi = {
         answer: faq.answer
       }));
     } catch {
-      return [
+      return markFallback([
         { id: "faq-1", question: "Can products be customized?", answer: "Yes. Every enquiry can include color, name, occasion, and finishing preferences." },
         { id: "faq-2", question: "Do you show prices online?", answer: "No. Siyu Creativity is a catalogue and enquiry website, so pricing is handled after requirement discussion." }
-      ];
+      ]);
     }
   },
   async getSeoPages() {
@@ -250,7 +268,7 @@ export const publicCatalogueApi = {
       const response = await http.get("/public/seo");
       return response.data.seo as ApiSeoPage[];
     } catch {
-      return [] as ApiSeoPage[];
+      return markFallback([] as ApiSeoPage[]);
     }
   },
   async getSettings() {
@@ -258,7 +276,7 @@ export const publicCatalogueApi = {
       const response = await http.get("/public/settings");
       return response.data.settings as WebsiteSettings;
     } catch {
-      return {
+      return markFallback({
         whatsapp: "+91 99999 99999",
         phone: "+91 99999 99999",
         email: "siyucreativity11@gmail.com",
@@ -267,7 +285,7 @@ export const publicCatalogueApi = {
         businessHours: "Mon-Sat, 10:00 AM - 7:00 PM",
         aboutTitle: "About Siyu Creativity",
         aboutText: "Siyu Creativity creates personalized gifting and decor pieces with a soft pastel identity, thoughtful detailing, and a premium handmade finish."
-      } as WebsiteSettings;
+      } as WebsiteSettings);
     }
   },
   async createContact(payload: { name: string; phone: string; email?: string; message: string; recipientEmail?: string }) {
