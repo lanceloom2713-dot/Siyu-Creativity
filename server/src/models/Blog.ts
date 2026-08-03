@@ -18,4 +18,6 @@ const BlogSchema = new Schema(
   { timestamps: true }
 );
 
+BlogSchema.index({ status: 1, publishAt: -1, createdAt: -1 });
+
 export const Blog = model("Blog", BlogSchema);

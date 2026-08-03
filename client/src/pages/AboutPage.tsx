@@ -1,9 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import { Gift, HeartHandshake, MapPin, Sparkles } from "lucide-react";
-import { publicCatalogueApi } from "../services/publicCatalogueApi";
+import { useWebsiteSettings } from "../hooks/useWebsiteSettings";
 
 export function AboutPage() {
-  const { data: settings } = useQuery({ queryKey: ["public-settings"], queryFn: publicCatalogueApi.getSettings });
+  const { data: settings } = useWebsiteSettings();
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">

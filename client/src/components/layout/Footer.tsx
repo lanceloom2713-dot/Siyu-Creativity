@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { Facebook, Instagram, MapPin, Phone } from "lucide-react";
-import { publicCatalogueApi } from "../../services/publicCatalogueApi";
+import { useWebsiteSettings } from "../../hooks/useWebsiteSettings";
 import logo from "../../assets/siyu-logo.jpg";
 
 const socialLinks = [
@@ -18,7 +17,7 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const { data: settings } = useQuery({ queryKey: ["public-settings"], queryFn: publicCatalogueApi.getSettings });
+  const { data: settings } = useWebsiteSettings();
 
   return (
     <footer className="border-t border-ink/10 bg-[linear-gradient(180deg,#ffffff_0%,#f7fbff_55%,#fff7fb_100%)]">

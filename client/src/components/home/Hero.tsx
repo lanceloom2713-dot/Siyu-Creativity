@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/siyu-logo.jpg";
+import { ResponsiveImage } from "../common/ResponsiveImage";
 
 type HeroProps = {
   title?: string;
@@ -53,7 +54,7 @@ export function Hero({ title = "Siyu Creativity", subtitle = "Discover handcraft
         </div>
         <div className="animate-scale-in relative mx-auto w-full max-w-md rounded-[2rem] border border-white/80 bg-white/65 p-3 shadow-soft backdrop-blur-xl sm:p-4">
           {activeImage ? (
-            <img className="aspect-square w-full rounded-[1.5rem] object-cover transition-opacity duration-500" src={activeImage} alt={`${title} hero`} fetchPriority="high" decoding="async" sizes="(min-width: 768px) 40vw, 100vw" />
+            <ResponsiveImage className="aspect-square w-full rounded-[1.5rem] object-cover transition-opacity duration-500" src={activeImage} alt={`${title} hero`} width={1200} widths={[480, 800, 1200]} priority sizes="(min-width: 768px) 40vw, 100vw" />
           ) : (
             <div className="aspect-square w-full animate-pulse rounded-[1.5rem] bg-white/80" />
           )}

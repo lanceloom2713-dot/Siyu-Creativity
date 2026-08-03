@@ -14,18 +14,34 @@ const categoryCardFields = "name slug description image banner featured displayO
 const productCardFields = "name slug shortDescription gallery featured trending active displayOrder seo categories";
 const blogCardFields = "title slug excerpt coverImage status tags seo publishAt createdAt";
 
+const isCloudinaryImage = (value: unknown) => String(value ?? "").startsWith("https://res.cloudinary.com/");
+
+const sanitizeHomepageContent = (content: Record<string, unknown> = {}) => {
+  const heroImage = isCloudinaryImage(content.heroImage) ? String(content.heroImage) : "";
+  const heroImages = String(content.heroImages ?? "")
+    .split(/\r?\n|,/)
+    .map((item) => item.trim())
+    .filter(isCloudinaryImage);
+
+  return {
+    ...content,
+    heroImage,
+    heroImages: (heroImages.length ? heroImages : heroImage ? [heroImage] : []).join("\n")
+  };
+};
+
 export const getHome = asyncHandler(async (_req, res) => {
-  const [sections, categories, products, featuredCategories, featuredProducts, trendingProducts, latestBlogs] = await Promise.all([
-    HomepageSection.find({ active: true }).select("key content displayOrder active").sort({ displayOrder: 1 }).lean(),
-    Category.find({ active: true }).select(categoryCardFields).sort({ createdAt: -1 }).limit(12).lean(),
-    Product.find({ active: true }).select(productCardFields).slice("gallery", 1).populate("categories", "name slug").sort({ createdAt: -1 }).limit(12).lean(),
-    Category.find({ active: true, featured: true }).select(categoryCardFields).sort({ displayOrder: 1 }).limit(8).lean(),
-    Product.find({ active: true, featured: true }).select(productCardFields).slice("gallery", 1).populate("categories", "name slug").sort({ displayOrder: 1, createdAt: -1 }).limit(12).lean(),
-    Product.find({ active: true, trending: true }).select(productCardFields).slice("gallery", 1).populate("categories", "name slug").sort({ displayOrder: 1, createdAt: -1 }).limit(12).lean(),
-    Blog.find({ status: { $in: ["published", "active"] } }).select(blogCardFields).sort({ publishAt: -1, createdAt: -1 }).limit(3).lean()
+  const [homepageSection, categories, products] = await Promise.all([
+    HomepageSection.findOne({ key: "homepage", active: true }).select("key content displayOrder active").lean(),
+    Category.find({ active: true }).select(categoryCardFields).sort({ featured: -1, displayOrder: 1, createdAt: -1 }).limit(4).lean(),
+    Product.find({ active: true }).select(productCardFields).slice("gallery", 1).populate("categories", "name slug").sort({ featured: -1, displayOrder: 1, createdAt: -1 }).limit(8).lean()
   ]);
 
-  res.json({ sections, categories, products, featuredCategories, featuredProducts, trendingProducts, latestBlogs });
+  const sections = homepageSection
+    ? [{ ...homepageSection, content: sanitizeHomepageContent((homepageSection.content ?? {}) as Record<string, unknown>) }]
+    : [];
+
+  res.json({ sections, categories, products });
 });
 
 export const listCategories = asyncHandler(async (_req, res) => {
@@ -34,11 +50,17 @@ export const listCategories = asyncHandler(async (_req, res) => {
 });
 
 export const getCategory = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(24, Math.max(1, Number(req.query.limit) || 8));
   const category = await Category.findOne({ slug: req.params.slug, active: true }).select(categoryCardFields).lean();
   if (!category) return res.status(404).json({ message: "Category not found" });
 
-  const products = await Product.find({ active: true, categories: category._id }).select(productCardFields).slice("gallery", 1).populate("categories", "name slug").sort({ displayOrder: 1 }).lean();
-  return res.json({ category, products });
+  const filter = { active: true, categories: category._id };
+  const [products, total] = await Promise.all([
+    Product.find(filter).select(productCardFields).slice("gallery", 1).populate("categories", "name slug").sort({ displayOrder: 1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Product.countDocuments(filter)
+  ]);
+  return res.json({ category, products, pagination: { page, limit, total, pages: Math.ceil(total / limit), hasMore: page * limit < total } });
 });
 
 export const listProducts = asyncHandler(async (_req, res) => {

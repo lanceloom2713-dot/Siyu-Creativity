@@ -1,6 +1,7 @@
 import { http } from "../api/http";
 import { blogs as fallbackBlogs, categories as fallbackCategories, products as fallbackProducts } from "../constants/catalogue";
 import type { Blog, Category, Product } from "../types/catalogue";
+import { optimizeImageUrl } from "../utils/images";
 
 type MediaAsset = {
   url: string;
@@ -92,11 +93,7 @@ export type ApiSeoPage = {
 
 const fallbackImage = "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=80";
 
-export const optimizeImageUrl = (url: string, width = 900) => {
-  if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
-  if (/\/upload\/[^/]*(?:f_auto|q_auto|w_)/.test(url)) return url;
-  return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width},c_limit/`);
-};
+export { optimizeImageUrl } from "../utils/images";
 
 const mapSeo = (title: string, description: string, seo?: Product["seo"]) =>
   seo ?? {
@@ -186,18 +183,26 @@ export const publicCatalogueApi = {
       return fallbackCategories;
     }
   },
-  async getCategory(slug: string) {
+  async getCategory(slug: string, page = 1, limit = 8) {
     try {
-      const response = await http.get(`/public/categories/${slug}`);
+      const response = await http.get(`/public/categories/${slug}`, { params: { page, limit } });
       return {
         category: mapCategory(response.data.category as ApiCategory),
-        products: (response.data.products as ApiProduct[]).map(mapProduct)
+        products: (response.data.products as ApiProduct[]).map(mapProduct),
+        pagination: response.data.pagination as { page: number; limit: number; total: number; pages: number; hasMore: boolean }
       };
     } catch {
       const category = fallbackCategories.find((item) => item.slug === slug);
       return {
         category,
-        products: fallbackProducts.filter((product) => product.categorySlugs.includes(slug))
+        products: fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).slice((page - 1) * limit, page * limit),
+        pagination: {
+          page,
+          limit,
+          total: fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).length,
+          pages: Math.ceil(fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).length / limit),
+          hasMore: page * limit < fallbackProducts.filter((product) => product.categorySlugs.includes(slug)).length
+        }
       };
     }
   },

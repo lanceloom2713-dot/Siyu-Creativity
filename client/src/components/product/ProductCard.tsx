@@ -1,18 +1,22 @@
 import { MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { ResponsiveImage } from "../common/ResponsiveImage";
+import { useWebsiteSettings } from "../../hooks/useWebsiteSettings";
 import { publicCatalogueApi } from "../../services/publicCatalogueApi";
 import type { Product } from "../../types/catalogue";
 import { createProductWhatsappUrl } from "../../utils/whatsapp";
 
 export function ProductCard({ product }: { product: Product }) {
-  const { data: settings } = useQuery({ queryKey: ["public-settings"], queryFn: publicCatalogueApi.getSettings });
+  const { data: settings } = useWebsiteSettings();
+  const queryClient = useQueryClient();
+  const prefetch = () => queryClient.prefetchQuery({ queryKey: ["public-product", product.slug], queryFn: () => publicCatalogueApi.getProduct(product.slug), staleTime: 5 * 60 * 1000 });
 
   return (
     <article className="group flex h-full min-h-[520px] flex-col overflow-hidden rounded-[1.5rem] border border-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <Link to={`/products/${product.slug}`}>
+      <Link to={`/products/${product.slug}`} onMouseEnter={prefetch} onFocus={prefetch}>
         <div className="aspect-[4/3] overflow-hidden">
-          <img className="h-full w-full object-cover transition duration-500 group-hover:scale-105" src={product.gallery[0]} alt={product.name} loading="lazy" decoding="async" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+          <ResponsiveImage className="h-full w-full object-cover transition duration-500 group-hover:scale-105" src={product.gallery[0]} alt={product.name} width={700} widths={[320, 500, 700]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
         </div>
       </Link>
       <div className="flex flex-1 flex-col p-5">
@@ -20,7 +24,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.trending ? <span className="rounded-full bg-blush px-3 py-1 text-xs font-semibold text-ink/75">Trending</span> : null}
           {product.featured ? <span className="rounded-full bg-mint px-3 py-1 text-xs font-semibold text-ink/75">Featured</span> : null}
         </div>
-        <Link to={`/products/${product.slug}`}>
+        <Link to={`/products/${product.slug}`} onMouseEnter={prefetch} onFocus={prefetch}>
           <h3 className="mt-4 font-display text-xl font-semibold leading-tight transition group-hover:text-ink/75">{product.name}</h3>
         </Link>
         <p className="mt-2 line-clamp-4 text-justify text-sm leading-6 text-ink/60">{product.shortDescription}</p>
