@@ -3,7 +3,7 @@ import { Menu, X } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { publicCatalogueApi } from "../../services/publicCatalogueApi";
-import logo from "../../assets/siyu-logo.jpg";
+import logo from "../../assets/siyu-logo-small.jpg";
 
 const links = [
   ["Home", "/"],
@@ -26,7 +26,7 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-white/70 bg-white/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link className="flex items-center gap-3" to="/" onClick={() => setOpen(false)}>
-          <img className="h-12 w-12 rounded-full object-cover" src={logo} alt="Siyu Creativity logo" />
+          <img className="h-12 w-12 rounded-full object-cover" src={logo} alt="Siyu Creativity logo" width="48" height="48" decoding="async" />
           <span className="font-display text-2xl font-semibold">Siyu Creativity</span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium text-ink/70 md:flex">

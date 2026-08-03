@@ -31,7 +31,7 @@ export function HomePage() {
         images={heroImages.length ? heroImages : heroImage ? [heroImage] : []}
         loading={isLoading}
       />
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section className="content-auto mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <SectionHeading
           eyebrow="Featured categories"
           title={homepage.featuredCategoryTitle ?? "Curated creative collections"}
@@ -43,7 +43,7 @@ export function HomePage() {
           ))}
         </div>}
       </section>
-      <section className="bg-[linear-gradient(180deg,#ffffff_0%,#f7fbff_100%)] py-16 lg:py-20">
+      <section className="content-auto bg-[linear-gradient(180deg,#ffffff_0%,#f7fbff_100%)] py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading eyebrow="Products" title={homepage.featuredProductTitle ?? "Featured catalogue pieces"} />
           {isLoading ? <CardGridSkeleton count={8} /> : <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

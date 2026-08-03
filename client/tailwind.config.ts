@@ -14,7 +14,7 @@ export default {
       },
       fontFamily: {
         display: ["Cormorant Garamond", "Georgia", "serif"],
-        sans: ["Inter", "ui-sans-serif", "system-ui"]
+        sans: ["ui-sans-serif", "system-ui", "sans-serif"]
       },
       boxShadow: {
         soft: "0 24px 80px rgba(98, 88, 122, 0.14)"

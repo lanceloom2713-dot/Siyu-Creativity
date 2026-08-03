@@ -54,7 +54,16 @@ export function Hero({ title = "Siyu Creativity", subtitle = "Discover handcraft
         </div>
         <div className="animate-scale-in relative mx-auto w-full max-w-md rounded-[2rem] border border-white/80 bg-white/65 p-3 shadow-soft backdrop-blur-xl sm:p-4">
           {activeImage ? (
-            <ResponsiveImage className="aspect-square w-full rounded-[1.5rem] object-cover transition-opacity duration-500" src={activeImage} alt={`${title} hero`} width={1200} widths={[480, 800, 1200]} priority sizes="(min-width: 768px) 40vw, 100vw" />
+            <ResponsiveImage
+              className="aspect-square w-full rounded-[1.5rem] object-cover transition-opacity duration-500"
+              src={activeImage}
+              alt={`${title} hero`}
+              width={720}
+              height={720}
+              widths={[320, 480, 720]}
+              priority
+              sizes="(min-width: 1280px) 448px, (min-width: 768px) 40vw, calc(100vw - 56px)"
+            />
           ) : (
             <div className="aspect-square w-full animate-pulse rounded-[1.5rem] bg-white/80" />
           )}
