@@ -100,6 +100,37 @@ export const getWebsiteSettings = asyncHandler(async (_req, res) => {
   res.json({ settings: settings?.value ?? {} });
 });
 
+const xmlEscape = (value: unknown) => String(value ?? "")
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;")
+  .replaceAll('"', "&quot;")
+  .replaceAll("'", "&apos;");
+
+export const getSitemap = asyncHandler(async (_req, res) => {
+  const [categories, products, blogs] = await Promise.all([
+    Category.find({ active: true }).select("slug updatedAt").lean(),
+    Product.find({ active: true }).select("slug updatedAt").lean(),
+    Blog.find({ status: { $in: ["published", "active"] } }).select("slug updatedAt").lean()
+  ]);
+  const origin = "https://www.siyucreativity.com";
+  const staticPages = ["", "/categories", "/blogs", "/about", "/contact", "/faqs"];
+  const entries = [
+    ...staticPages.map((path) => ({ url: `${origin}${path}`, updatedAt: undefined })),
+    ...categories.map((item) => ({ url: `${origin}/categories/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...products.map((item) => ({ url: `${origin}/products/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt })),
+    ...blogs.map((item) => ({ url: `${origin}/blogs/${encodeURIComponent(item.slug)}`, updatedAt: item.updatedAt }))
+  ];
+  const urls = entries.map(({ url, updatedAt }) => {
+    const lastModified = updatedAt ? `<lastmod>${new Date(updatedAt).toISOString()}</lastmod>` : "";
+    return `<url><loc>${xmlEscape(url)}</loc>${lastModified}</url>`;
+  }).join("");
+
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400");
+  res.send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+});
+
 export const createContactEnquiry = asyncHandler(async (req, res) => {
   const payload = contactEnquirySchema.parse(req.body);
   const settings = await WebsiteSetting.findOne({ key: "website" });

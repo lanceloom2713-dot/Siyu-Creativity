@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
         </Link>
         <p className="mt-2 line-clamp-4 text-justify text-sm leading-6 text-ink/60">{product.shortDescription}</p>
         <Link aria-label={`Read more about ${product.name}`} className="mt-3 text-sm font-semibold text-ink underline-offset-4 hover:underline" to={`/products/${product.slug}`}>
-          Read more
+          View {product.name}
         </Link>
         <a
           className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5"

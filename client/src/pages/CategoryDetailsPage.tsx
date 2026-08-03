@@ -4,6 +4,7 @@ import { ProductCard } from "../components/product/ProductCard";
 import { publicCatalogueApi } from "../services/publicCatalogueApi";
 import { CardGridSkeleton } from "../components/common/CardGridSkeleton";
 import { ResponsiveImage } from "../components/common/ResponsiveImage";
+import { PageSeo } from "../components/common/PageSeo";
 
 export function CategoryDetailsPage() {
   const { slug = "" } = useParams();
@@ -27,6 +28,21 @@ export function CategoryDetailsPage() {
 
   return (
     <section>
+      <PageSeo
+        title={category.seo.metaTitle}
+        description={category.seo.metaDescription}
+        pathname={`/categories/${category.slug}`}
+        image={category.banner}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://www.siyucreativity.com" },
+            { "@type": "ListItem", position: 2, name: "Categories", item: "https://www.siyucreativity.com/categories" },
+            { "@type": "ListItem", position: 3, name: category.name, item: `https://www.siyucreativity.com/categories/${category.slug}` }
+          ]
+        }}
+      />
       <div className="relative h-[340px] overflow-hidden">
         <ResponsiveImage className="h-full w-full object-cover" src={category.banner} alt={category.name} width={1600} widths={[640, 1000, 1600]} priority sizes="100vw" />
         <div className="absolute inset-0 bg-ink/35" />

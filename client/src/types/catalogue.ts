@@ -47,4 +47,5 @@ export type Blog = {
   status: "draft" | "published" | "scheduled";
   tags: string[];
   seo: SeoMetadata;
+  publishedAt?: string;
 };
